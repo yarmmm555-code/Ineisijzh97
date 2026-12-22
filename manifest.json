@@ -1,0 +1,8 @@
+{
+  "name": "FakeMsg",
+  "description": "رسالة محلية بإسم وصورة أي شخص",
+  "authors": [{ "name": "me", "id": "0" }],
+  "main": "index.js",
+  "hash": "a07b4c8d5e9f1026b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081920",
+  "vendetta": { "icon": "ic_message" }
+}
