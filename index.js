@@ -19,7 +19,6 @@
 
   const DISCORD_EPOCH = 1420070400000;
 
-  // ايدي مبني على الوقت المحدد عشان الرسالة تترتب مكانها الصحيح
   const makeId = (ms) =>
     String(Math.max(ms - DISCORD_EPOCH, 0)) +
     String(100000 + (counter++ % 900000));
@@ -27,7 +26,7 @@
   // ---------- تحليل الوقت ----------
   function parseTime(input) {
     if (!input) return new Date();
-    let s = String(input).trim();
+    const s = String(input).trim();
     const now = new Date();
 
     // نسبي: -30m / -2h / -3d
@@ -39,17 +38,17 @@
       return new Date(now.getTime() - n * mult);
     }
 
-    // أمس / yesterday (+ وقت اختياري)
-    m = s.match(/^(?:أمس|امس|yesterday)\s*(\d{1,2}):(\d{2})?$/i);
+    // قبل امس / أمس / yesterday (+ وقت اختياري)
+    m = s.match(
+      /^(قبل\s*(?:أمس|امس)|(?:أمس|امس)|yesterday)(?:\s+(\d{1,2}):(\d{2}))?$/i
+    );
     if (m) {
+      const isBefore = /^قبل/.test(m[1]);
       const d = new Date(now);
-      d.setDate(d.getDate() - 1);
-      d.setHours(parseInt(m[1], 10), parseInt(m[2] ?? "0", 10), 0, 0);
-      return d;
-    }
-    if (/^(?:أمس|امس|yesterday)$/i.test(s)) {
-      const d = new Date(now);
-      d.setDate(d.getDate() - 1);
+      d.setDate(d.getDate() - (isBefore ? 2 : 1));
+      if (m[2] !== undefined) {
+        d.setHours(parseInt(m[2], 10), parseInt(m[3], 10), 0, 0);
+      }
       return d;
     }
 
@@ -75,7 +74,6 @@
       );
     }
 
-    // محاولة أخيرة
     const d = new Date(s);
     return isNaN(d.getTime()) ? null : d;
   }
@@ -159,7 +157,7 @@
               name: "time",
               displayName: "time",
               description: "Date/time, e.g. 2026-12-22 06:18 or 06:18 or -30m",
-              displayDescription: "الوقت والتاريخ (اختياري) مثل 06:18 أو -30m",
+              displayDescription: "الوقت والتاريخ (اختياري) مثل 06:18 أو قبل امس",
               type: 3,
               required: false,
             },
